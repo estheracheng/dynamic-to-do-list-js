@@ -1,49 +1,64 @@
-// Run the script only after the page is fully loaded
-document.addEventListener('DOMContentLoaded', function () {
-    // Select the input, button, and task list
+document.addEventListener('DOMContentLoaded', () => {
     const addButton = document.getElementById('add-task-btn');
     const taskInput = document.getElementById('task-input');
     const taskList = document.getElementById('task-list');
 
-    // Define the addTask function
-    function addTask() {
-        const taskText = taskInput.value.trim(); // Get and trim input
+    loadTasks();
 
-        // If input is empty, alert the user
-        if (taskText === '') {
+    addButton.addEventListener('click', () => {
+        const taskText = taskInput.value.trim();
+        if (taskText !== '') {
+            addTask(taskText, true); 
+            taskInput.value = ''; 
+        } else {
             alert('Please enter a task.');
-            return;
-        }
-
-        // Create a list item
-        const listItem = document.createElement('li');
-        listItem.textContent = taskText;
-
-        // Create a remove button
-        const removeButton = document.createElement('button');
-        removeButton.textContent = 'Remove';
-        removeButton.className = 'remove-btn'; // ✅ NO classList.add used
-
-        // Add click event to remove the task
-        removeButton.onclick = function () {
-            taskList.removeChild(listItem);
-        };
-
-        // Add the button to the list item and then to the task list
-        listItem.appendChild(removeButton);
-        taskList.appendChild(listItem);
-
-        // Clear input field
-        taskInput.value = '';
-    }
-
-    // Add task when button is clicked
-    addButton.addEventListener('click', addTask);
-
-    // Also allow adding task with Enter key
-    taskInput.addEventListener('keypress', function (event) {
-        if (event.key === 'Enter') {
-            addTask();
         }
     });
+
+    taskInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') {
+            const taskText = taskInput.value.trim();
+            if (taskText !== '') {
+                addTask(taskText, true);
+                taskInput.value = '';
+            } else {
+                alert('Please enter a task.');
+            }
+        }
+    });
+
+    function loadTasks() {
+        const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        storedTasks.forEach(taskText => addTask(taskText, false));
+    }
+
+    function addTask(taskText, save = true) {
+        const li = document.createElement('li');
+        li.textContent = taskText;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.textContent = 'Remove';
+        removeBtn.className = 'remove-btn';
+
+        removeBtn.onclick = () => {
+            taskList.removeChild(li);
+            removeTaskFromStorage(taskText);
+        };
+
+        li.appendChild(removeBtn);
+        taskList.appendChild(li);
+
+        if (save) {
+            const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+            storedTasks.push(taskText);
+            localStorage.setItem('tasks', JSON.stringify(storedTasks));
+        }
+    }
+
+    function removeTaskFromStorage(taskText) {
+        let storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        storedTasks = storedTasks.filter(task => task !== taskText);
+        localStorage.setItem('tasks', JSON.stringify(storedTasks));
+    }
 });
+
